@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NA PETTIE</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: #efe9ff;
+            color: #2f2842;
+            font-family: system-ui, -apple-system, sans-serif;
+            transition: background-color 0.45s ease, color 0.45s ease;
+        }
+
+        .layout-board {
+            width: min(1220px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .top-bar,
+        .bottom-bar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .middle-band {
+            display: grid;
+            grid-template-columns: minmax(320px, 1.05fr) minmax(360px, 1.25fr);
+            gap: 20px;
+            align-items: center;
+        }
+
+        .env-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card {
+            width: 100%;
+            padding: 28px 24px;
+            text-align: center;
+            background-color: #fffdf9;
+            color: #4b4658;
+            border: 2px solid #e3d8fc;
+            border-radius: 30px;
+            box-shadow: 0 18px 40px rgba(75, 61, 110, 0.08);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            letter-spacing: 0.14em;
+            color: #5b4d7a;
+        }
+
+        .pet {
+            font-size: clamp(4.8rem, 8vw, 6.6rem);
+            line-height: 1.15;
+            margin: 18px 0;
+            padding: 28px 16px;
+            border-radius: 24px;
+            background: linear-gradient(180deg, #f5f0ff 0%, #e7dcff 100%);
+            color: #392c5c;
+            user-select: none;
+            transition: transform 0.35s ease;
+            will-change: transform;
+        }
+
+        .pet.state-happy {
+            animation: lillie-happy 2.4s ease-in-out infinite;
+        }
+
+        .pet.state-normal {
+            animation: lillie-look-around 5.2s ease-in-out infinite;
+        }
+
+        .pet.state-alert {
+            animation: lillie-shiver 0.45s ease-in-out infinite;
+        }
+
+        @keyframes lillie-happy {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(-14px, -10px) scale(1.04); }
+            50% { transform: translate(0, -14px) scale(1.06); }
+            75% { transform: translate(14px, -8px) scale(1.04); }
+        }
+
+        @keyframes lillie-look-around {
+            0%, 18%, 100% { transform: translate(0, 0); }
+            28%, 40% { transform: translate(-18px, 2px); }
+            52%, 64% { transform: translate(18px, -2px); }
+            76%, 86% { transform: translate(0, -5px); }
+        }
+
+        @keyframes lillie-shiver {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pet.state-happy,
+            .pet.state-normal,
+            .pet.state-alert {
+                animation: none;
+            }
+        }
+
+        .mood {
+            font-size: 1.02rem;
+            font-weight: 500;
+            color: #3f3754;
+            min-height: 2.5em;
+        }
+
+        .sensors,
+        .timer {
+            font-size: 0.9rem;
+            color: #655d7a;
+            margin-top: 6px;
+        }
+
+        .control-panel {
+            background-color: rgba(255, 253, 249, 0.96);
+            color: #4b4658;
+            border: 2px solid #e3d8fc;
+            border-radius: 22px;
+            padding: 15px 16px;
+            box-shadow: 0 10px 24px rgba(75, 61, 110, 0.05);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .mode-buttons,
+        .toggle-buttons {
+            display: inline-flex;
+            padding: 3px;
+            gap: 2px;
+            background: #f1ebff;
+            border: 1px solid #ddd0fa;
+            border-radius: 999px;
+        }
+
+        .mode-buttons button,
+        .toggle-buttons button {
+            border: none;
+            background: transparent;
+            color: #5a4b7d;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+        }
+
+        .mode-buttons button.active,
+        .toggle-buttons button.active {
+            background: linear-gradient(135deg, #7c5fd4, #6346b8);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(99, 70, 184, 0.28);
+        }
+
+        .cute-switch-btn {
+            border: 1.5px solid #cbb9f5;
+            background: #f6f2ff;
+            color: #54437a;
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cute-switch-btn.active {
+            background: linear-gradient(135deg, #ff85b3, #7c5fd4);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(124, 95, 212, 0.3);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #6d54b8;
+            cursor: pointer;
+        }
+
+        input[type="range"]:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .timer-readout {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #3a3154;
+            margin: 4px 0 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-inputs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            font-size: 0.82rem;
+        }
+
+        .timer-inputs input {
+            width: 68px;
+            padding: 5px 8px;
+            border: 1px solid #cbb9f5;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #3a3154;
+            font-size: 0.85rem;
+        }
+
+        .timer-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .timer-controls button,
+        .timer-inputs button {
+            border: 1px solid #cbb9f5;
+            background-color: #f6f2ff;
+            color: #4b3d6e;
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .control-note {
+            margin-top: 7px;
+            font-size: 0.78rem;
+            color: #6d6582;
+        }
+
+        @media (max-width: 900px) {
+            .top-bar,
+            .bottom-bar,
+            .middle-band {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="layout-board">
+        <!-- Top Options: Fan & AC -->
+        <div class="top-bar">
+            <section class="control-panel">
+                <div class="control-header">
+                    <span>Fan: <span id="fan-status">OFF</span></span>
+                    <div class="toggle-buttons">
+                        <button type="button" id="fan-on-btn">ON</button>
+                        <button type="button" id="fan-off-btn" class="active">OFF</button>
+                    </div>
+                </div>
+                <div class="control-note">Turning Fan ON makes Lillie happy</div>
+            </section>
+
+            <section class="control-panel">
+                <div class="control-header">
+                    <span>AC: <span id="ac-status">OFF</span></span>
+                    <div class="toggle-buttons">
+                        <button type="button" id="ac-on-btn">ON</button>
+                        <button type="button" id="ac-off-btn" class="active">OFF</button>
+                    </div>
+                </div>
+                <div class="control-note">Turning AC ON makes Lillie happy</div>
+            </section>
+        </div>
+
+        <!-- Middle Band: Lillie Card + Temp/Light Auto & Custom -->
+        <div class="middle-band">
+            <div class="card">
+                <h1>NA PETTIE</h1>
+                <div class="pet state-normal" id="face">^-^</div>
+                <div class="mood" id="mood">lille is normal</div>
+                <div class="sensors" id="sensors">Temp: --°C | Light: --</div>
+                <div class="timer" id="card-study-summary">studied total: 00:00:00</div>
+            </div>
+
+            <div class="env-stack">
+                <section class="control-panel">
+                    <div class="control-header">
+                        <span>Temp: <span id="temp-readout">--°C</span></span>
+                        <div class="mode-buttons">
+                            <button type="button" id="temp-auto-btn" class="active">Auto</button>
+                            <button type="button" id="temp-custom-btn">Custom</button>
+                        </div>
+                    </div>
+                    <input type="range" id="temp-slider" min="0" max="55" value="30" disabled>
+                    <div class="control-note" id="temp-note">Auto: checking local weather...</div>
+                </section>
+
+                <section class="control-panel">
+                    <div class="control-header">
+                        <span>Light: <span id="light-readout">--</span></span>
+                        <div class="mode-buttons">
+                            <button type="button" id="light-auto-btn" class="active">Auto</button>
+                            <button type="button" id="light-custom-btn">Custom</button>
+                        </div>
+                    </div>
+                    <input type="range" id="light-slider" min="0" max="100" value="50" disabled>
+                    <div class="control-note" id="light-note">Auto: estimating from time of day</div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Bottom Options: Countdown Timer & Study Counter -->
+        <div class="bottom-bar">
+            <section class="control-panel">
+                <div class="control-header">
+                    <span>Timer</span>
+                </div>
+                <div class="timer-readout" id="timer-display">25:00</div>
+                <div class="timer-inputs">
+                    <label for="timer-minutes-input">Minutes:</label>
+                    <input type="number" id="timer-minutes-input" min="1" max="180" value="25">
+                    <button type="button" id="timer-set-btn">Set</button>
+                </div>
+                <div class="timer-controls">
+                    <button type="button" id="timer-start-btn">Start</button>
+                    <button type="button" id="timer-pause-btn">Pause</button>
+                    <button type="button" id="timer-reset-btn">Reset</button>
+                </div>
+                <div class="control-note" id="timer-note">Ready</div>
+            </section>
+
+            <section class="control-panel">
+                <div class="control-header">
+                    <span>Study Counter: <span id="study-status">OFF</span></span>
+                    <button type="button" id="study-toggle-btn" class="cute-switch-btn">Turn ON</button>
+                </div>
+                <div class="timer-readout" id="study-session-display">00:00:00</div>
+                <div class="control-note" id="study-total-note">Total studied: 00:00:00</div>
+                <div class="timer-controls" style="margin-top: 8px;">
+                    <button type="button" id="study-reset-btn">Reset Total</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        let tempMode = "auto";
+        let lightMode = "auto";
+
+        let currentTemp = 25;
+        let currentLight = 50;
+        let fanOn = false;
+        let acOn = false;
+
+        let timerDurationSec = 25 * 60;
+        let timerRemainingSec = timerDurationSec;
+        let timerRunning = false;
+
+        let studyRunning = false;
+        let studySessionSec = 0;
+        let studyTotalSec = Number(localStorage.getItem("napettie_study_total_sec") || 0);
+
+        const HAPPY_FRAMES = ["^o^", "n_n", "•‿•", "^‿^"];
+        const NORMAL_FRAMES = ["^-^", "•ᴗ•", "°-°", "◔_◔"];
+        let idleFrameIdx = 0;
+        let isBlinking = false;
+        let currentPetState = "normal";
+
+        function formatHMS(totalSeconds) {
+            const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, "0");
+            const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+            const secs = String(totalSeconds % 60).padStart(2, "0");
+            return `${hrs}:${mins}:${secs}`;
+        }
+
+        function formatMMSS(totalSeconds) {
+            const safe = Math.max(0, totalSeconds);
+            const mins = String(Math.floor(safe / 60)).padStart(2, "0");
+            const secs = String(safe % 60).padStart(2, "0");
+            return `${mins}:${secs}`;
+        }
+
+        function computeFaceAndMood(temp, light) {
+            if (fanOn || acOn) {
+                const activeDevice = fanOn && acOn ? "fan and ac" : (fanOn ? "fan" : "ac");
+                return { face: "^o^", mood: `lilly is happy (${activeDevice} is on)` };
+            }
+
+            let mood = "";
+            let face = "^-^";
+
+            if (temp > 45) {
+                mood = "its too hot for lillie , turn down the temperature";
+                face = "x_x";
+            } else if (temp > 30) {
+                mood = "lillie's feeling hot , turn on the fan/ac";
+                face = ">.<";
+            } else if (temp >= 20) {
+                mood = "lillie is feeling comfortable , keep the temperature as it is";
+                face = "^-^";
+            } else if (temp >= 10) {
+                mood = "lillie is feeling cold , turn on the heater";
+                face = "o_o";
+            } else {
+                mood = "its too cold for lillie , turn up the temperature";
+                face = "x_x";
+            }
+
+            if (light <= 10) mood += " and its too dark , increase the light";
+            else if (light <= 30) mood += " and looks like you like dull conditions";
+            else if (light > 70) mood += " and its too bright , decrease the light";
+
+            return { face, mood };
+        }
+
+        function applyAmbientLight(light) {
+            let bg = "#efe9ff";
+            let textColor = "#2f2842";
+            if (light <= 10) { bg = "#141326"; textColor = "#e7e2f8"; }
+            else if (light <= 30) { bg = "#2b2640"; textColor = "#ebe6fa"; }
+            else if (light <= 70) { bg = "#efe9ff"; textColor = "#2f2842"; }
+            else { bg = "#fff7dc"; textColor = "#3a3118"; }
+
+            document.body.style.backgroundImage = "none";
+            document.body.style.backgroundColor = bg;
+            document.body.style.color = textColor;
+        }
+
+        function syncPetMotionState(face) {
+            const petEl = document.getElementById("face");
+            petEl.classList.remove("state-happy", "state-normal", "state-alert");
+            if (fanOn || acOn) {
+                currentPetState = "happy";
+                petEl.classList.add("state-happy");
+            } else if (face === "x_x" || face === ">.<") {
+                currentPetState = "alert";
+                petEl.classList.add("state-alert");
+            } else {
+                currentPetState = "normal";
+                petEl.classList.add("state-normal");
+            }
+        }
+
+        function syncControlsUI() {
+            const tempIsCustom = tempMode === "custom";
+            document.getElementById("temp-auto-btn").classList.toggle("active", !tempIsCustom);
+            document.getElementById("temp-custom-btn").classList.toggle("active", tempIsCustom);
+            document.getElementById("temp-slider").disabled = !tempIsCustom;
+
+            const lightIsCustom = lightMode === "custom";
+            document.getElementById("light-auto-btn").classList.toggle("active", !lightIsCustom);
+            document.getElementById("light-custom-btn").classList.toggle("active", lightIsCustom);
+            document.getElementById("light-slider").disabled = !lightIsCustom;
+
+            document.getElementById("fan-status").textContent = fanOn ? "ON" : "OFF";
+            document.getElementById("fan-on-btn").classList.toggle("active", fanOn);
+            document.getElementById("fan-off-btn").classList.toggle("active", !fanOn);
+
+            document.getElementById("ac-status").textContent = acOn ? "ON" : "OFF";
+            document.getElementById("ac-on-btn").classList.toggle("active", acOn);
+            document.getElementById("ac-off-btn").classList.toggle("active", !acOn);
+        }
+
+        function renderCard() {
+            const computed = computeFaceAndMood(currentTemp, currentLight);
+            applyAmbientLight(currentLight);
+
+            const petEl = document.getElementById("face");
+            if (!isBlinking) {
+                petEl.textContent = computed.face;
+                syncPetMotionState(computed.face);
+            }
+
+            document.getElementById("mood").textContent = computed.mood;
+            document.getElementById("sensors").textContent = `Temp: ${currentTemp}°C | Light: ${currentLight}`;
+            document.getElementById("temp-readout").textContent = `${currentTemp}°C`;
+            document.getElementById("light-readout").textContent = `${currentLight}`;
+            document.getElementById("temp-slider").value = currentTemp;
+            document.getElementById("light-slider").value = currentLight;
+            syncControlsUI();
+        }
+
+        function renderTimers() {
+            document.getElementById("timer-display").textContent = formatMMSS(timerRemainingSec);
+            document.getElementById("study-status").textContent = studyRunning ? "ON" : "OFF";
+            document.getElementById("study-toggle-btn").textContent = studyRunning ? "Turn OFF" : "Turn ON";
+            document.getElementById("study-toggle-btn").classList.toggle("active", studyRunning);
+            document.getElementById("study-session-display").textContent = formatHMS(studySessionSec);
+            document.getElementById("study-total-note").textContent = `Total studied: ${formatHMS(studyTotalSec)}`;
+            document.getElementById("card-study-summary").textContent = `studied total: ${formatHMS(studyTotalSec)}`;
+        }
+
+        function playTimerBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = "sine";
+                osc.frequency.value = 880;
+                osc.connect(ctx.destination);
+                osc.start();
+                setTimeout(() => { osc.stop(); ctx.close(); }, 400);
+            } catch (_) {}
+        }
+
+        function setTempMode(mode) {
+            tempMode = mode;
+            if (mode === "custom") {
+                document.getElementById("temp-note").textContent = "Custom: drag slider";
+                syncControlsUI();
+                document.getElementById("temp-slider").focus();
+            } else {
+                document.getElementById("temp-note").textContent = "Auto: checking local weather...";
+                syncControlsUI();
+                updateAutoTemp();
+            }
+            renderCard();
+        }
+
+        function setLightMode(mode) {
+            lightMode = mode;
+            if (mode === "custom") {
+                document.getElementById("light-note").textContent = "Custom: drag slider";
+                syncControlsUI();
+                document.getElementById("light-slider").focus();
+            } else {
+                syncControlsUI();
+                updateAutoLight();
+            }
+            renderCard();
+        }
+
+        function estimateLightFromClock() {
+            const hour = new Date().getHours();
+            if (hour >= 11 && hour <= 15) return 80;
+            if (hour >= 8 && hour <= 17) return 60;
+            if (hour >= 6 && hour <= 19) return 30;
+            return 10;
+        }
+
+        async function fetchAutoTemp(lat = 13.0067, lon = 80.2572, label = "Chennai fallback") {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const temp = Math.round(data.current.temperature_2m);
+                if (tempMode === "auto") {
+                    currentTemp = temp;
+                    document.getElementById("temp-note").textContent = `Auto: ${temp}°C (${label})`;
+                    renderCard();
+                }
+            } catch (_) {
+                if (tempMode === "auto") {
+                    document.getElementById("temp-note").textContent = "Auto weather unavailable — switch to Custom";
+                }
+            }
+        }
+
+        function updateAutoTemp() {
+            if (tempMode !== "auto") return;
+            if (!navigator.geolocation) { fetchAutoTemp(); return; }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => fetchAutoTemp(pos.coords.latitude, pos.coords.longitude, "near you"),
+                () => fetchAutoTemp(13.0067, 80.2572, "Chennai fallback"),
+                { timeout: 5000 }
+            );
+        }
+
+        function updateAutoLight() {
+            if (lightMode !== "auto") return;
+            currentLight = estimateLightFromClock();
+            document.getElementById("light-note").textContent = "Auto: estimated from time of day";
+            renderCard();
+        }
+
+        document.getElementById("fan-on-btn").addEventListener("click", () => { fanOn = true; renderCard(); });
+        document.getElementById("fan-off-btn").addEventListener("click", () => { fanOn = false; renderCard(); });
+        document.getElementById("ac-on-btn").addEventListener("click", () => { acOn = true; renderCard(); });
+        document.getElementById("ac-off-btn").addEventListener("click", () => { acOn = false; renderCard(); });
+
+        document.getElementById("temp-auto-btn").addEventListener("click", () => setTempMode("auto"));
+        document.getElementById("temp-custom-btn").addEventListener("click", () => setTempMode("custom"));
+        document.getElementById("light-auto-btn").addEventListener("click", () => setLightMode("auto"));
+        document.getElementById("light-custom-btn").addEventListener("click", () => setLightMode("custom"));
+
+        document.getElementById("temp-slider").addEventListener("input", (e) => {
+            if (tempMode !== "custom") return;
+            currentTemp = Number(e.target.value);
+            renderCard();
+        });
+
+        document.getElementById("light-slider").addEventListener("input", (e) => {
+            if (lightMode !== "custom") return;
+            currentLight = Number(e.target.value);
+            renderCard();
+        });
+
+        document.getElementById("timer-set-btn").addEventListener("click", () => {
+            const input = document.getElementById("timer-minutes-input");
+            const mins = Math.min(180, Math.max(1, Number(input.value) || 25));
+            input.value = mins;
+            timerRunning = false;
+            timerDurationSec = mins * 60;
+            timerRemainingSec = timerDurationSec;
+            document.getElementById("timer-note").textContent = `Set to ${mins} min`;
+            renderTimers();
+        });
+        document.getElementById("timer-start-btn").addEventListener("click", () => {
+            if (timerRemainingSec <= 0) timerRemainingSec = timerDurationSec;
+            timerRunning = true;
+            document.getElementById("timer-note").textContent = "Counting down...";
+        });
+        document.getElementById("timer-pause-btn").addEventListener("click", () => {
+            timerRunning = false;
+            document.getElementById("timer-note").textContent = "Paused";
+        });
+        document.getElementById("timer-reset-btn").addEventListener("click", () => {
+            timerRunning = false;
+            timerRemainingSec = timerDurationSec;
+            document.getElementById("timer-note").textContent = "Reset";
+            renderTimers();
+        });
+
+        document.getElementById("study-toggle-btn").addEventListener("click", () => {
+            studyRunning = !studyRunning;
+            if (studyRunning) studySessionSec = 0;
+            renderTimers();
+        });
+        document.getElementById("study-reset-btn").addEventListener("click", () => {
+            studyRunning = false;
+            studySessionSec = 0;
+            studyTotalSec = 0;
+            localStorage.setItem("napettie_study_total_sec", "0");
+            renderTimers();
+        });
+
+        setInterval(() => {
+            if (timerRunning) {
+                if (timerRemainingSec > 1) timerRemainingSec -= 1;
+                else {
+                    timerRemainingSec = 0;
+                    timerRunning = false;
+                    document.getElementById("timer-note").textContent = "Time's up!";
+                    playTimerBeep();
+                }
+            }
+            if (studyRunning) {
+                studySessionSec += 1;
+                studyTotalSec += 1;
+                localStorage.setItem("napettie_study_total_sec", String(studyTotalSec));
+            }
+            renderTimers();
+        }, 1000);
+
+        setInterval(() => {
+            if (fanOn || acOn || currentPetState === "normal") {
+                const pool = fanOn || acOn ? HAPPY_FRAMES : NORMAL_FRAMES;
+                const petEl = document.getElementById("face");
+                isBlinking = true;
+                petEl.textContent = "-_-";
+                setTimeout(() => {
+                    isBlinking = false;
+                    idleFrameIdx = (idleFrameIdx + 1) % pool.length;
+                    petEl.textContent = pool[idleFrameIdx];
+                }, 160);
+            }
+        }, 3600);
+
+        updateAutoTemp();
+        updateAutoLight();
+        renderCard();
+        renderTimers();
+        setInterval(updateAutoTemp, 600000);
+        setInterval(updateAutoLight, 60000);
+    </script>
+</body>
+</html>
